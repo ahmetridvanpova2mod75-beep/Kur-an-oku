@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kur'an-ı Kerim Dinleme Platformu - Maher El Muaykly</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Ekran okuyucular için gizli erişilebilirlik sınıfı */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* Odaklanma stilleri - Erişilebilirlik odaklı */
+        button:focus-visible, 
+        select:focus-visible, 
+        input:focus-visible {
+            outline: 3px solid #059669;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.5);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        audio {
+            width: 100%;
+            height: 40px;
+            outline: none;
+        }
+        
+        .theme-transition {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+    </style>
+</head>
+<body class="theme-transition min-h-screen flex flex-col">
+
+    <!-- Üst Kısım (Header) -->
+    <header class="bg-emerald-700 text-white shadow-md py-4 px-6 md:px-12 flex justify-between items-center z-10 sticky top-0" role="banner">
+        <div>
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <i data-lucide="book-open" aria-hidden="true"></i>
+                Kur'an-ı Kerim Dinle
+            </h1>
+            <p class="text-emerald-100 text-sm mt-1">Hafız: Maher El Muaykly</p>
+        </div>
+        <button id="themeToggle" class="p-2 rounded-full hover:bg-emerald-600 transition-colors focus-visible:ring-2 focus-visible:ring-white" aria-label="Karanlık Temaya Geç">
+            <i data-lucide="moon" id="themeIcon" aria-hidden="true"></i>
+        </button>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-grow flex flex-col md:flex-row w-full max-w-7xl mx-auto" role="main">
+        
+        <!-- Sol Panel: Sure Listesi ve Arama -->
+        <section class="w-full md:w-1/3 lg:w-1/4 bg-white shadow-sm border-r border-slate-200 overflow-y-auto h-[50vh] md:h-[calc(100vh-80px)] flex flex-col theme-transition dark:bg-slate-800 dark:border-slate-700" aria-label="Sure Listesi ve Arama">
+            
+            <!-- Arama Kutusu -->
+            <div class="p-4 border-b border-slate-200 sticky top-0 bg-white z-10 theme-transition dark:bg-slate-800 dark:border-slate-700">
+                <label for="searchSurah" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                    SURE ARA VEYA ENTER'A BASARAK DİNLE
+                </label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i data-lucide="search" class="h-5 w-5 text-slate-400" aria-hidden="true"></i>
+                    </div>
+                    <input type="text" id="searchSurah" 
+                        class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg leading-5 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-colors dark:bg-slate-700 dark:border-slate-600 dark:text-white dark:placeholder-slate-400" 
+                        placeholder="Sure adı/no yazıp Enter'a basın..."
+                        aria-label="Sure adı veya numarası yazın. Enter'a bastığınızda otomatik çalmaya başlar."
+                        aria-controls="surahListContainer">
+                </div>
+                
+                <div class="mt-3 flex justify-between items-center text-sm text-slate-500 dark:text-slate-400">
+                    <span id="surahCountText" aria-live="polite">114 Sure</span>
+                    <button id="sortBtn" class="flex items-center gap-1 hover:text-emerald-600 dark:hover:text-emerald-400 focus-visible:ring-2 focus-visible:ring-emerald-500 rounded px-1" aria-label="Sıralamayı Değiştir (Şu an: Numaraya göre artan)">
+                        <i data-lucide="arrow-down-up" class="h-4 w-4" aria-hidden="true"></i>
+                        <span id="sortText">Sırala</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Liste Konteyneri -->
+            <div id="surahListContainer" class="flex-grow p-2" role="list">
+                <!-- Sure butonları JavaScript ile eklenecektir -->
+            </div>
+        </section>
+
+        <!-- Sağ Panel: Ses Oynatıcı -->
+        <section class="w-full md:w-2/3 lg:w-3/4 p-6 md:p-10 flex flex-col justify-center items-center bg-slate-50 theme-transition dark:bg-slate-900 relative" aria-label="Oynatıcı Alanı">
+            
+            <div id="welcomeMessage" class="text-center max-w-md mx-auto fade-in">
+                <i data-lucide="headphones" class="h-16 w-16 mx-auto text-emerald-500 mb-4" aria-hidden="true"></i>
+                <h2 class="text-2xl font-semibold text-slate-700 mb-2 dark:text-slate-200">Hoş Geldiniz</h2>
+                <p class="text-slate-500 dark:text-slate-400 mb-2">Arama kutusuna sure yazıp <strong>Enter</strong>'a basarak veya listeden bir buton seçerek dinleyebilirsiniz.</p>
+                <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Okuyan: Hafız Maher El Muaykly</p>
+            </div>
+
+            <div id="playerSection" class="w-full max-w-2xl mx-auto hidden flex flex-col items-center bg-white rounded-2xl shadow-lg p-8 fade-in border border-slate-100 theme-transition dark:bg-slate-800 dark:border-slate-700">
+                
+                <!-- Sure Bilgileri -->
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xl mb-4 border-4 border-emerald-50 dark:bg-emerald-900 dark:text-emerald-200 dark:border-emerald-950" id="currentSurahNumberDisplay" aria-hidden="true">
+                        --
+                    </div>
+                    <h2 id="currentSurahNameDisplay" class="text-3xl font-bold text-slate-800 mb-1 dark:text-white" tabindex="-1">Sure Adı</h2>
+                    <p id="currentSurahDetailsDisplay" class="text-sm text-slate-500 font-medium dark:text-slate-400">Mekki/Medeni • Ayet Sayısı</p>
+                    <p id="currentSurahArabicDisplay" class="text-2xl font-arabic mt-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" dir="rtl"></p>
+                </div>
+
+                <!-- Ses Oynatıcı -->
+                <div class="w-full mb-6">
+                    <audio id="mainAudioPlayer" controls class="w-full shadow-sm rounded-lg" preload="metadata">
+                        Tarayıcınız ses öğesini desteklemiyor.
+                    </audio>
+                </div>
+
+                <!-- Kontroller -->
+                <div class="flex justify-center gap-4 w-full border-t border-slate-100 pt-6 dark:border-slate-700">
+                    <button id="prevBtn" class="flex flex-col items-center p-3 text-slate-500 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-emerald-400" aria-label="Önceki Sure">
+                        <i data-lucide="skip-back" class="h-6 w-6 mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium">Önceki</span>
+                    </button>
+                    
+                    <button id="autoPlayBtn" class="flex flex-col items-center p-3 text-slate-500 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-emerald-400" aria-pressed="false" aria-label="Otomatik Geçiş Kapalı (Açmak için tıklayın)">
+                        <i data-lucide="repeat" class="h-6 w-6 mb-1" id="autoPlayIcon" aria-hidden="true"></i>
+                        <span class="text-xs font-medium" id="autoPlayText">Oto Geçiş</span>
+                    </button>
+
+                    <button id="nextBtn" class="flex flex-col items-center p-3 text-slate-500 hover:text-emerald-600 hover:bg-slate-50 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-emerald-400" aria-label="Sonraki Sure">
+                        <i data-lucide="skip-forward" class="h-6 w-6 mb-1" aria-hidden="true"></i>
+                        <span class="text-xs font-medium">Sonraki</span>
+                    </button>
+                </div>
+                
+                <!-- Ekran Okuyucular İçin Durum Bildirici -->
+                <div aria-live="assertive" class="sr-only" id="playStatusAnnouncer"></div>
+            </div>
+            
+            <!-- Hata Mesajı -->
+            <div id="errorMessage" class="hidden absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-md max-w-md w-full" role="alert">
+                <p class="font-bold">Hata</p>
+                <p id="errorText">Ses dosyası yüklenemedi.</p>
+                <button id="dismissError" class="absolute top-2 right-2 text-red-700 hover:text-red-900" aria-label="Hatayı Kapat">
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-sm text-slate-500 theme-transition dark:bg-slate-900 dark:border-slate-800 dark:text-slate-400" role="contentinfo">
+        <p>Ses Kaydı: <strong>Hafız Maher El Muaykly</strong> (Resmi Kâbe İmamı Kayıtları)</p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // --- Kur'an-ı Kerim Sure Listesi (1 - 114) ---
+        const surahs = [
+            { id: 1, name: "Fatiha", type: "Mekki", ayahs: 7, arabic: "الفاتحة" },
+            { id: 2, name: "Bakara", type: "Medeni", ayahs: 286, arabic: "البقرة" },
+            { id: 3, name: "Âl-i İmrân", type: "Medeni", ayahs: 200, arabic: "آل عمران" },
+            { id: 4, name: "Nisâ", type: "Medeni", ayahs: 176, arabic: "النساء" },
+            { id: 5, name: "Mâide", type: "Medeni", ayahs: 120, arabic: "المائدة" },
+            { id: 6, name: "En'âm", type: "Mekki", ayahs: 165, arabic: "الأنعام" },
+            { id: 7, name: "A'râf", type: "Mekki", ayahs: 206, arabic: "الأعراف" },
+            { id: 8, name: "Enfâl", type: "Medeni", ayahs: 75, arabic: "الأنفال" },
+            { id: 9, name: "Tevbe", type: "Medeni", ayahs: 129, arabic: "التوبة" },
+            { id: 10, name: "Yûnus", type: "Mekki", ayahs: 109, arabic: "يونس" },
+            { id: 11, name: "Hûd", type: "Mekki", ayahs: 123, arabic: "هود" },
+            { id: 12, name: "Yûsuf", type: "Mekki", ayahs: 111, arabic: "يوسف" },
+            { id: 13, name: "Ra'd", type: "Medeni", ayahs: 43, arabic: "الرعد" },
+            { id: 14, name: "İbrâhîm", type: "Mekki", ayahs: 52, arabic: "إبراهيم" },
+            { id: 15, name: "Hicr", type: "Mekki", ayahs: 99, arabic: "الحجر" },
+            { id: 16, name: "Nahl", type: "Mekki", ayahs: 128, arabic: "النحل" },
+            { id: 17, name: "İsrâ", type: "Mekki", ayahs: 111, arabic: "الإسراء" },
+            { id: 18, name: "Kehf", type: "Mekki", ayahs: 110, arabic: "الكهف" },
+            { id: 19, name: "Meryem", type: "Mekki", ayahs: 98, arabic: "مريم" },
+            { id: 20, name: "Tâhâ", type: "Mekki", ayahs: 135, arabic: "طه" },
+            { id: 21, name: "Enbiyâ", type: "Mekki", ayahs: 112, arabic: "الأننبياء" },
+            { id: 22, name: "Hac", type: "Medeni", ayahs: 78, arabic: "الحج" },
+            { id: 23, name: "Mü'minûn", type: "Mekki", ayahs: 118, arabic: "المؤمنون" },
+            { id: 24, name: "Nûr", type: "Medeni", ayahs: 64, arabic: "النور" },
+            { id: 25, name: "Furkan", type: "Mekki", ayahs: 77, arabic: "الفرقان" },
+            { id: 26, name: "Şuarâ", type: "Mekki", ayahs: 227, arabic: "الشعراء" },
+            { id: 27, name: "Neml", type: "Mekki", ayahs: 93, arabic: "النمل" },
+            { id: 28, name: "Kasas", type: "Mekki", ayahs: 88, arabic: "القصص" },
+            { id: 29, name: "Ankebût", type: "Mekki", ayahs: 69, arabic: "العنكبوت" },
+            { id: 30, name: "Rûm", type: "Mekki", ayahs: 60, arabic: "الروم" },
+            { id: 31, name: "Lokmân", type: "Mekki", ayahs: 34, arabic: "لقمان" },
+            { id: 32, name: "Secde", type: "Mekki", ayahs: 30, arabic: "السجدة" },
+            { id: 33, name: "Ahzâb", type: "Medeni", ayahs: 73, arabic: "الأحزاب" },
+            { id: 34, name: "Sebe'", type: "Mekki", ayahs: 54, arabic: "سبأ" },
+            { id: 35, name: "Fâtır", type: "Mekki", ayahs: 45, arabic: "فاطر" },
+            { id: 36, name: "Yâsîn", type: "Mekki", ayahs: 83, arabic: "يس" },
+            { id: 37, name: "Sâffât", type: "Mekki", ayahs: 182, arabic: "الصافات" },
+            { id: 38, name: "Sâd", type: "Mekki", ayahs: 88, arabic: "ص" },
+            { id: 39, name: "Zümer", type: "Mekki", ayahs: 75, arabic: "الزمر" },
+            { id: 40, name: "Mü'min (Gâfir)", type: "Mekki", ayahs: 85, arabic: "غافر" },
+            { id: 41, name: "Fussilet", type: "Mekki", ayahs: 54, arabic: "فصلت" },
+            { id: 42, name: "Şûrâ", type: "Mekki", ayahs: 53, arabic: "الشورى" },
+            { id: 43, name: "Zuhruf", type: "Mekki", ayahs: 89, arabic: "الزخرف" },
+            { id: 44, name: "Duhân", type: "Mekki", ayahs: 59, arabic: "الدخان" },
+            { id: 45, name: "Câsiye", type: "Mekki", ayahs: 37, arabic: "الجاثية" },
+            { id: 46, name: "Ahkâf", type: "Mekki", ayahs: 35, arabic: "الأحقاف" },
+            { id: 47, name: "Muhammed", type: "Medeni", ayahs: 38, arabic: "محمد" },
+            { id: 48, name: "Fetih", type: "Medeni", ayahs: 29, arabic: "الفتح" },
+            { id: 49, name: "Hucurât", type: "Medeni", ayahs: 18, arabic: "الحجرات" },
+            { id: 50, name: "Kâf", type: "Mekki", ayahs: 45, arabic: "ق" },
+            { id: 51, name: "Zâriyât", type: "Mekki", ayahs: 60, arabic: "الذاريات" },
+            { id: 52, name: "Tûr", type: "Mekki", ayahs: 49, arabic: "الطور" },
+            { id: 53, name: "Necm", type: "Mekki", ayahs: 62, arabic: "النجم" },
+            { id: 54, name: "Kamer", type: "Mekki", ayahs: 55, arabic: "القمر" },
+            { id: 55, name: "Rahmân", type: "Medeni", ayahs: 78, arabic: "الرحمن" },
+            { id: 56, name: "Vâkıa", type: "Mekki", ayahs: 96, arabic: "الواقعة" },
+            { id: 57, name: "Hadîd", type: "Medeni", ayahs: 29, arabic: "الحديد" },
+            { id: 58, name: "Mücâdele", type: "Medeni", ayahs: 22, arabic: "المجادلة" },
+            { id: 59, name: "Haşr", type: "Medeni", ayahs: 24, arabic: "الحشر" },
+            { id: 60, name: "Mümtehine", type: "Medeni", ayahs: 13, arabic: "الممتحنة" },
+            { id: 61, name: "Saff", type: "Medeni", ayahs: 14, arabic: "الصف" },
+            { id: 62, name: "Cuma", type: "Medeni", ayahs: 11, arabic: "الجمعة" },
+            { id: 63, name: "Münâfikûn", type: "Medeni", ayahs: 11, arabic: "المنافقون" },
+            { id: 64, name: "Tegâbün", type: "Medeni", ayahs: 18, arabic: "التغابن" },
+            { id: 65, name: "Talâk", type: "Medeni", ayahs: 12, arabic: "الطلاق" },
+            { id: 66, name: "Tahrîm", type: "Medeni", ayahs: 12, arabic: "التحريم" },
+            { id: 67, name: "Mülk", type: "Mekki", ayahs: 30, arabic: "الملك" },
+            { id: 68, name: "Kalem", type: "Mekki", ayahs: 52, arabic: "القلم" },
+            { id: 69, name: "Hâkka", type: "Mekki", ayahs: 52, arabic: "الحاقة" },
+            { id: 70, name: "Meâric", type: "Mekki", ayahs: 44, arabic: "المعارج" },
+            { id: 71, name: "Nûh", type: "Mekki", ayahs: 28, arabic: "نوح" },
+            { id: 72, name: "Cin", type: "Mekki", ayahs: 28, arabic: "الجن" },
+            { id: 73, name: "Müzzemmil", type: "Mekki", ayahs: 20, arabic: "المزمل" },
+            { id: 74, name: "Müddessir", type: "Mekki", ayahs: 56, arabic: "المدثر" },
+            { id: 75, name: "Kıyâme", type: "Mekki", ayahs: 40, arabic: "القيامة" },
+            { id: 76, name: "İnsân", type: "Medeni", ayahs: 31, arabic: "الإنسان" },
+            { id: 77, name: "Mürselât", type: "Mekki", ayahs: 50, arabic: "المرسلات" },
+            { id: 78, name: "Nebe", type: "Mekki", ayahs: 40, arabic: "النبأ" },
+            { id: 79, name: "Nâziât", type: "Mekki", ayahs: 46, arabic: "النازعات" },
+            { id: 80, name: "Abese", type: "Mekki", ayahs: 42, arabic: "عبس" },
+            { id: 81, name: "Tekvîr", type: "Mekki", ayahs: 29, arabic: "التكوير" },
+            { id: 82, name: "İnfitâr", type: "Mekki", ayahs: 19, arabic: "الانفطار" },
+            { id: 83, name: "Mutaffifîn", type: "Mekki", ayahs: 36, arabic: "المطففين" },
+            { id: 84, name: "İnşikâk", type: "Mekki", ayahs: 25, arabic: "الانشقاق" },
+            { id: 85, name: "Burûc", type: "Mekki", ayahs: 22, arabic: "البروج" },
+            { id: 86, name: "Târık", type: "Mekki", ayahs: 17, arabic: "الطارق" },
+            { id: 87, name: "A'lâ", type: "Mekki", ayahs: 19, arabic: "الأعلى" },
+            { id: 88, name: "Gâşiye", type: "Mekki", ayahs: 26, arabic: "الغاشية" },
+            { id: 89, name: "Fecr", type: "Mekki", ayahs: 30, arabic: "الفجر" },
+            { id: 90, name: "Beled", type: "Mekki", ayahs: 20, arabic: "البلد" },
+            { id: 91, name: "Şems", type: "Mekki", ayahs: 15, arabic: "الشمس" },
+            { id: 92, name: "Leyl", type: "Mekki", ayahs: 21, arabic: "الليل" },
+            { id: 93, name: "Duhâ", type: "Mekki", ayahs: 11, arabic: "الضحى" },
+            { id: 94, name: "İnşirâh", type: "Mekki", ayahs: 8, arabic: "الشرح" },
+            { id: 95, name: "Tîn", type: "Mekki", ayahs: 8, arabic: "التين" },
+            { id: 96, name: "Alak", type: "Mekki", ayahs: 19, arabic: "العلق" },
+            { id: 97, name: "Kadir", type: "Mekki", ayahs: 5, arabic: "القدر" },
+            { id: 98, name: "Beyyine", type: "Medeni", ayahs: 8, arabic: "البينة" },
+            { id: 99, name: "Zilzâl", type: "Medeni", ayahs: 8, arabic: "الزلزلة" },
+            { id: 100, name: "Âdiyât", type: "Mekki", ayahs: 11, arabic: "العاديات" },
+            { id: 101, name: "Kâria", type: "Mekki", ayahs: 11, arabic: "القارعة" },
+            { id: 102, name: "Tekâsür", type: "Mekki", ayahs: 8, arabic: "التكاثر" },
+            { id: 103, name: "Asr", type: "Mekki", ayahs: 3, arabic: "العصر" },
+            { id: 104, name: "Hümeze", type: "Mekki", ayahs: 9, arabic: "الهمزة" },
+            { id: 105, name: "Fîl", type: "Mekki", ayahs: 5, arabic: "الفيل" },
+            { id: 106, name: "Kureyş", type: "Mekki", ayahs: 4, arabic: "قريش" },
+            { id: 107, name: "Mâûn", type: "Mekki", ayahs: 7, arabic: "الماعون" },
+            { id: 108, name: "Kevser", type: "Mekki", ayahs: 3, arabic: "الكوثر" },
+            { id: 109, name: "Kâfirûn", type: "Mekki", ayahs: 6, arabic: "الكافرون" },
+            { id: 110, name: "Nasr", type: "Medeni", ayahs: 3, arabic: "النصر" },
+            { id: 111, name: "Tebbet (Mesed)", type: "Mekki", ayahs: 5, arabic: "المسد" },
+            { id: 112, name: "İhlâs", type: 
